@@ -28,20 +28,35 @@ jobs:
 
       - run: npx vitest run
 
-      - run: npm run build
-
-      - name: Create webui.zip
-        working-directory: dist
-        run: zip -r ../webui.zip .
+      - name: Build branded bundles
+        run: |
+          export NODE_ENV=production
+          npx tsc -b
+          for variant in mail sending; do
+            rm -rf dist
+            npx vite build --mode "$variant"
+            (cd dist && zip -qr "../webui-$variant.zip" .)
+          done
 
       - name: Build release body
         run: |
-          awk '/^## \[/{c++} c==1' CHANGELOG.md > release_body.md
+          cat > release_body.md <<'EOF'
+          BitsPath-branded build of the Stalwart web admin UI.
+
+          | Asset | Instance | resourceUrl |
+          |---|---|---|
+          | `webui-mail.zip` | mailbox server | `https://github.com/karitkarma/stalwart-webui/releases/latest/download/webui-mail.zip` |
+          | `webui-sending.zip` | sending tier | `https://github.com/karitkarma/stalwart-webui/releases/latest/download/webui-sending.zip` |
+
+          Upstream changes for this base version are in [CHANGELOG.md](./CHANGELOG.md).
+          EOF
 
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
-          files: webui.zip
+          files: |
+            webui-mail.zip
+            webui-sending.zip
           body_path: release_body.md
           # Tag-push releases are created as drafts; the `publish` job un-drafts
           # them only after the build succeeds, so watcher notifications don't

@@ -2,6 +2,9 @@
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
  *
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ *
+ * Modifications: Copyright (C) 2026 KaritKarma Limited, licensed under
+ * AGPL-3.0-only. Declares the branding env vars this fork adds.
  */
 
 /// <reference types="vite/client" />
@@ -13,6 +16,14 @@ interface ImportMetaEnv {
   readonly VITE_OAUTH_SCOPES: string;
   readonly VITE_DEBUG_JMAP?: string;
   readonly VITE_DEBUG_FORMS?: string;
+  readonly VITE_BRAND_NAME?: string;
+  readonly VITE_BRAND_LOGO?: string;
+  readonly VITE_BRAND_WORDMARK_PRIMARY?: string;
+  readonly VITE_BRAND_WORDMARK_SECONDARY?: string;
+  readonly VITE_BRAND_ACCENT?: string;
+  readonly VITE_BRAND_OTP_ISSUER?: string;
+  readonly VITE_BRAND_OTP_IMAGE?: string;
+  readonly VITE_VENDOR_TRIAL_URL?: string;
 }
 
 interface ImportMeta {

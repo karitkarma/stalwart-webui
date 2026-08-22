@@ -2,6 +2,10 @@
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
  *
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ *
+ * Modifications: Copyright (C) 2026 KaritKarma Limited, licensed under
+ * AGPL-3.0-only. The version tooltip now names the configured
+ * brand instead of "Stalwart WebUI".
  */
 
 import { Link, useNavigate } from 'react-router-dom';
@@ -20,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Logo from '@/components/common/Logo';
+import { BRAND_NAME } from '@/lib/branding';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { EnterpriseUpsell } from '@/components/common/EnterpriseUpsell';
 import { visibleLayouts } from '@/lib/layout';
@@ -88,7 +93,7 @@ export function TopBar() {
             </Link>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            {t('version.label', 'Stalwart WebUI v{{version}}', { version: __APP_VERSION__ })}
+            {t('version.label', '{{brand}} v{{version}}', { brand: BRAND_NAME, version: __APP_VERSION__ })}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

@@ -2,6 +2,10 @@
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
  *
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ *
+ * Modifications: Copyright (C) 2026 KaritKarma Limited, licensed under
+ * AGPL-3.0-only. Wizard copy names the configured brand instead
+ * of "Stalwart".
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -15,6 +19,7 @@ import { useSchemaStore } from '@/stores/schemaStore';
 import { FieldWidget } from '@/components/forms/FieldWidget';
 import { FormEditionContext } from '@/components/forms/FormEditionContext';
 import { DefaultLogo } from '@/components/common/Logo';
+import { BRAND_NAME } from '@/lib/branding';
 import { toast } from '@/hooks/use-toast';
 import { resolveObject, resolveSchema, resolveForm, buildCreateDefaults, deepMerge } from '@/lib/schemaResolver';
 import { calculateJmapPatch } from '@/lib/jmapPatch';
@@ -333,7 +338,7 @@ export function BootstrapWizard() {
     <WizardShell>
       <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">{t('bootstrap.welcome', 'Welcome to Stalwart')}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{t('bootstrap.welcome', 'Welcome to {{brand}}', { brand: BRAND_NAME })}</h2>
           <p className="text-sm text-muted-foreground mt-1">
             {t('bootstrap.welcomeSubtitle', "Let's get your server set up.")}
           </p>
@@ -468,7 +473,7 @@ function SuccessScreen({
                   'bootstrap.credentialsCreated',
                   'Your administrator account has been created. Write these down now: the password will not be shown again.',
                 )
-              : t('bootstrap.configuredSuccessfully', 'Stalwart has been configured successfully.')}
+              : t('bootstrap.configuredSuccessfully', '{{brand}} has been configured successfully.', { brand: BRAND_NAME })}
           </p>
         </div>
       </div>
@@ -500,7 +505,7 @@ function SuccessScreen({
           <span className="font-medium">{t('bootstrap.nextStepLabel', 'Next step:')}</span>{' '}
           {t(
             'bootstrap.nextStepBody',
-            'restart Stalwart for the new configuration to take effect. Once restarted, sign in with the credentials above to continue administering your server.',
+            'restart the server for the new configuration to take effect. Once restarted, sign in with the credentials above to continue administering your server.',
           )}
         </p>
       </div>

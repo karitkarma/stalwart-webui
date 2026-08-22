@@ -1,149 +1,104 @@
-<p align="center">
-    <a href="https://stalw.art">
-    <img src="./img/logo-red.svg" height="150">
-    </a>
-</p>
+# stalwart-webui (BitsPath build)
 
-<h3 align="center">
-  Web-based User Interface for Stalwart 🛡️
-</h3>
+A BitsPath-branded build of the [Stalwart](https://stalw.art) web administration
+UI. This is a modified fork of
+[stalwartlabs/webui](https://github.com/stalwartlabs/webui); see [NOTICE](./NOTICE)
+for the licence election, the attribution and the list of modifications.
 
-<br>
+The upstream application is unchanged in behaviour. It is still the same
+schema-driven SPA: after login it fetches a JSON schema from the server and
+generates every form, list and layout from it. Only the branding surface was
+touched.
 
-<p align="center">
-  <a href="https://github.com/stalwartlabs/webui/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/stalwartlabs/webui/build.yml?style=flat-square" alt="continuous integration"></a>
-  &nbsp;
-  <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg?label=license&style=flat-square" alt="License: AGPL v3"></a>
-  &nbsp;
-  <a href="https://stalw.art/docs/get-started/"><img src="https://img.shields.io/badge/read_the-docs-red?style=flat-square" alt="Documentation"></a>
-</p>
-<p align="center">
-  <a href="https://mastodon.social/@stalwartlabs"><img src="https://img.shields.io/mastodon/follow/109929667531941122?style=flat-square&logo=mastodon&color=%236364ff&label=Follow%20on%20Mastodon" alt="Mastodon"></a>
-  &nbsp;
-  <a href="https://twitter.com/stalwartlabs"><img src="https://img.shields.io/twitter/follow/stalwartlabs?style=flat-square&logo=x&label=Follow%20on%20Twitter" alt="Twitter"></a>
-</p>
-<p align="center">
-  <a href="https://discord.gg/jtgtCNj66U"><img src="https://img.shields.io/discord/923615863037390889?label=Join%20Discord&logo=discord&style=flat-square" alt="Discord"></a>
-  &nbsp;
-  <a href="https://matrix.to/#/#stalwart:matrix.org"><img src="https://img.shields.io/matrix/stalwartmail%3Amatrix.org?label=Join%20Matrix&logo=matrix&style=flat-square" alt="Matrix"></a>
-</p>
+## Why this fork exists
 
-## Features
+Stalwart serves its admin UI from a downloadable bundle described by an
+`x:Application` JMAP object. Pointing that object's `resourceUrl` at a zip we
+publish rebrands the admin UI with no patches to the mail server itself. This
+repository produces those zips.
 
-**Stalwart WebUI** is schema-driven single-page application for administering [Stalwart](https://stalw.art). After authentication the panel fetches a JSON schema from the server and dynamically generates all forms, lists, navigation, and layouts from that schema. Nothing is hardcoded.
+## Branding is configuration, not code
 
-Key features:
+All branding lives in [`src/lib/branding.ts`](./src/lib/branding.ts) and is
+driven by Vite environment variables, so one source tree produces every
+variant. Defaults are BitsPath's.
 
-- **Schema-driven UI**: All forms, lists, and navigation are generated from a JSON schema fetched from `/api/schema` after login. No object types, field names, or layouts are hardcoded.
-- **JMAP protocol**: All data operations (queries, creates, updates, deletes, blob uploads) use JMAP (RFC 8620) with method chaining and result references.
-- **Permission-aware**: Every button, link, field, and section respects the user's permissions. Elements the user cannot access are hidden.
+| Variable | Default | Purpose |
+|---|---|---|
+| `VITE_BRAND_NAME` | `BitsPath Mail Admin` | Document title, accessible logo label, wizard copy, version tooltip |
+| `VITE_BRAND_LOGO` | bundled `src/assets/brand/bitspath-mark.svg` | Square logo mark. A path resolves against the app base; absolute URLs work too |
+| `VITE_BRAND_WORDMARK_PRIMARY` | first word of `VITE_BRAND_NAME`, lowercased | Left half of the wordmark |
+| `VITE_BRAND_WORDMARK_SECONDARY` | remaining words, lowercased | Right half of the wordmark |
+| `VITE_BRAND_ACCENT` | `oklch(0.48 0.07 195)` | The single accent colour, used only for the wordmark separator |
+| `VITE_BRAND_OTP_ISSUER` | `VITE_BRAND_WORDMARK_PRIMARY` | Issuer shown in authenticator apps |
+| `VITE_BRAND_OTP_IMAGE` | empty | Public image URL for TOTP enrolment; omitted when unset |
+| `VITE_VENDOR_TRIAL_URL` | upstream vendor trial page | Where the enterprise-features dialog links |
 
-## Screenshots
+Upstream's `VITE_API_BASE_URL`, `VITE_OAUTH_CLIENT_ID`, `VITE_ACCESS_TOKEN` and
+`VITE_OAUTH_SCOPES` still work as documented upstream. The OAuth client id stays
+`stalwart-webui` because the mail server registers that public PKCE client; it
+is a protocol identifier, not branding.
 
-<img src="./img/demo.gif">
+## Build variants
 
-## Get Started
+Each variant is a Vite mode backed by an `.env.<mode>` file:
 
-Stalwart WebUI is included with Stalwart Mail Server, to install Stalwart Mail Server on your server by following the instructions for your platform:
+| Mode | File | Product name | Deployed at |
+|---|---|---|---|
+| `mail` | `.env.mail` | BitsPath Mail Admin | `https://mail.bitspath.com/admin/` |
+| `sending` | `.env.sending` | BitsPath Sending Admin | `https://smtp-admin.bitspath.com/admin/` |
 
-- [Linux / MacOS](https://stalw.art/docs/install/linux)
-- [Windows](https://stalw.art/docs/install/windows)
-- [Docker](https://stalw.art/docs/install/docker)
+```
+./build.sh              # builds .ignore/webui-mail.zip and .ignore/webui-sending.zip
+./build.sh sending      # one variant only
+```
 
-All documentation is available at [stalw.art/docs/get-started](https://stalw.art/docs/get-started).
+Adding a third instance means adding an `.env.<name>` file and naming it in the
+release workflow. No code change.
 
-## Getting started
+## Releasing
 
-Prerequisites:
+Pushing a `v*` tag runs `.github/workflows/build.yml`, which typechecks, lints,
+tests, builds both variants and attaches `webui-mail.zip` and
+`webui-sending.zip` to a GitHub release. Stalwart instances point at the stable
+per-variant `latest` download URLs:
 
-- Node.js 18 or later
-- A running Stalwart instance (for JMAP API calls)
+```
+https://github.com/karitkarma/stalwart-webui/releases/latest/download/webui-mail.zip
+https://github.com/karitkarma/stalwart-webui/releases/latest/download/webui-sending.zip
+```
 
-Install dependencies:
+Rollout, rebase and rollback are documented in the BitsPath repo at
+`docs/runbooks/stalwart-admin-branding.md`.
+
+## Staying current with upstream
+
+```
+git fetch upstream
+git rebase upstream/main        # or merge; keep the default branch, never a side branch
+./build.sh && npm run typecheck && npx vitest run
+```
+
+The modification notices in changed file headers make conflicts obvious: they
+sit directly under the upstream SPDX header, which upstream does not edit.
+
+## Development
+
+Prerequisites: Node.js 22 or later, and a reachable Stalwart instance for JMAP
+calls.
 
 ```
 npm install
-```
-
-### Environment variables
-
-Configuration is done through Vite environment variables. Copy or edit `.env.development` in the project root:
-
-```
-VITE_API_BASE_URL=http://localhost:443
-VITE_OAUTH_CLIENT_ID=stalwart-webui
-VITE_ACCESS_TOKEN=
-VITE_OAUTH_SCOPES=
-```
-
-| Variable | Description |
-|---|---|
-| `VITE_API_BASE_URL` | URL of the Stalwart server. Used for all API requests during development. In production builds (when empty or unset) requests are relative to the current origin. |
-| `VITE_OAUTH_CLIENT_ID` | OAuth 2.0 client ID. Defaults to `stalwart-webui`. |
-| `VITE_ACCESS_TOKEN` | When set, skips the OAuth flow entirely and uses this token for all requests. Useful for local development and testing. |
-| `VITE_OAUTH_SCOPES` | Optional OAuth scopes. Omitted from the authorization request when empty. |
-
-### Bypassing OAuth for development
-
-Set `VITE_ACCESS_TOKEN` to a valid bearer token to skip the login page and go straight to the admin panel. You can obtain a token from the Stalwart server's token endpoint or use an API key:
-
-```
-VITE_ACCESS_TOKEN=your-bearer-token-here
-```
-
-### Running the dev server
-
-```
-npm run dev
-```
-
-This starts Vite's development server with hot module replacement, typically at `http://localhost:5173`.
-
-## Testing
-
-Run the unit tests (Vitest):
-
-```
+npm run dev          # Vite dev server, config in .env.development
+npm run typecheck
+npm run lint
 npm test
 ```
 
-Run tests in watch mode:
+## Licence
 
-```
-npm run test:watch
-```
+AGPL-3.0-only. See [NOTICE](./NOTICE) for the full licence election and
+attribution, and [LICENSES/](./LICENSES/) for licence texts.
 
-## Building for production
-
-```
-npm run build
-```
-
-This runs the TypeScript compiler followed by Vite's production build. Output
-goes to the `dist/` directory.
-
-To preview the production build locally:
-
-```
-npm run preview
-```
-
-## Support
-
-If you are having problems running Stalwart Mail Server, you found a bug or just have a question,
-do not hesitate to reach us on [Github Discussions](https://github.com/stalwartlabs/mail-server/discussions),
-[Reddit](https://www.reddit.com/r/stalwartlabs), [Discord](https://discord.gg/aVQr3jF8jd) or [Matrix](https://matrix.to/#/#stalwart:matrix.org).
-Additionally you may purchase a subscription to obtain priority support from Stalwart Labs LLC
-
-## License
-
-This project is dual-licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0; as published by the Free Software Foundation) and the **Stalwart Enterprise License v1 (SELv1)**:
-
-- The [GNU Affero General Public License v3.0](./LICENSES/AGPL-3.0-only.txt) is a free software license that ensures your freedom to use, modify, and distribute the software, with the condition that any modified versions of the software must also be distributed under the same license. 
-- The [Stalwart Enterprise License v1 (SELv1)](./LICENSES/LicenseRef-SEL.txt) is a proprietary license designed for commercial use. It offers additional features and greater flexibility for businesses that do not wish to comply with the AGPL-3.0 license requirements. 
-
-Each file in this project contains a license notice at the top, indicating the applicable license(s). The license notice follows the [REUSE guidelines](https://reuse.software/) to ensure clarity and consistency. The full text of each license is available in the [LICENSES](./LICENSES/) directory.
-  
-## Copyright
-
-Copyright (C) 2024, Stalwart Labs LLC
+Upstream copyright (C) 2020-2026 Stalwart Labs LLC. Modifications copyright
+(C) 2026 KaritKarma Limited.

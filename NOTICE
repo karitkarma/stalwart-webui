@@ -1,0 +1,52 @@
+karitkarma/stalwart-webui
+=========================
+
+This repository is a modified version of the Stalwart web administration UI
+(https://github.com/stalwartlabs/webui), produced and distributed by
+KaritKarma Limited so that the BitsPath mail platform serves an admin UI with
+BitsPath branding rather than the upstream vendor's branding.
+
+Upstream work
+-------------
+Copyright (C) 2020-2026 Stalwart Labs LLC <hello@stalw.art>
+Source: https://github.com/stalwartlabs/webui
+
+Every source file in the upstream project carries the SPDX expression
+"AGPL-3.0-only OR LicenseRef-SEL": a disjunctive dual licence under which the
+recipient chooses one of the two. No file in the upstream project is offered
+under the Stalwart Enterprise License alone.
+
+Licence elected for this distribution
+-------------------------------------
+KaritKarma Limited elects the GNU Affero General Public License, version 3
+(AGPL-3.0-only), for its use, modification and redistribution of the upstream
+work. This repository and every build produced from it are therefore
+distributed under AGPL-3.0-only. The full text is in LICENSES/AGPL-3.0-only.txt.
+
+LICENSES/LicenseRef-SEL.txt is retained unmodified because upstream file
+headers reference it. Nothing here is distributed under it.
+
+Modifications
+-------------
+Copyright (C) 2026 KaritKarma Limited <hello@karitkarma.com>
+Licensed under AGPL-3.0-only.
+
+Modified in 2026: vendor branding (logo, wordmark, favicon, document title,
+setup-wizard copy, TOTP issuer) was replaced with build-time configurable
+branding defaulting to BitsPath. Every file changed carries a dated
+modification notice in its header, as required by AGPL-3.0 section 5(a). No
+upstream copyright, licence or attribution notice was removed or altered, and
+the upstream CHANGELOG.md is left untouched.
+
+Corresponding source (AGPL-3.0 section 13)
+------------------------------------------
+The complete corresponding source for every deployed build is this public
+repository. Users interacting with a deployed instance over a network can
+obtain it at https://github.com/karitkarma/stalwart-webui.
+
+Trademarks
+----------
+"Stalwart" is a trademark of Stalwart Labs LLC. This project is not affiliated
+with, endorsed by, or supported by Stalwart Labs LLC. The name is used here
+only to identify the upstream work from which this fork derives, as required
+for accurate attribution.

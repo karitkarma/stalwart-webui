@@ -2,6 +2,11 @@
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
  *
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ *
+ * Modifications: Copyright (C) 2026 KaritKarma Limited, licensed under
+ * AGPL-3.0-only. The TOTP issuer and enrolment icon are now
+ * build-time configurable (see src/lib/branding.ts) instead of hardcoded to
+ * Stalwart, and the icon is omitted when no public URL is configured.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -15,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { SECRET_MASK } from '@/lib/jmapUtils';
+import { BRAND_OTP_IMAGE, BRAND_OTP_ISSUER } from '@/lib/branding';
 
 interface OtpAuthValue {
   otpUrl?: string | null;
@@ -27,17 +33,16 @@ interface OtpAuthFieldProps {
   readOnly: boolean;
 }
 
-const STALWART_IMAGE_URL = 'https://stalw.art/img/favicon-32x32.png';
-
 function buildOtpAuthUrl(totp: OTPAuth.TOTP): string {
   const base = totp.toString();
+  if (!BRAND_OTP_IMAGE) return base;
   const sep = base.includes('?') ? '&' : '?';
-  return `${base}${sep}image=${encodeURIComponent(STALWART_IMAGE_URL)}`;
+  return `${base}${sep}image=${encodeURIComponent(BRAND_OTP_IMAGE)}`;
 }
 
 function generateTotp(): { totp: OTPAuth.TOTP; url: string } {
   const totp = new OTPAuth.TOTP({
-    issuer: 'Stalwart',
+    issuer: BRAND_OTP_ISSUER,
     label: 'account',
     algorithm: 'SHA1',
     digits: 6,
