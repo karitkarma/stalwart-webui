@@ -257,7 +257,7 @@ function OpaqueObject({ data }: { data: Record<string, unknown> }) {
 function EventRow({ stage }: { stage: DeliveryStage }) {
   const { t } = useTranslation();
   const severity = stageSeverity(stage);
-  const body = eventBodyText(t, stage);
+  const body = eventBodyText(t as unknown as TFn, stage);
   const elapsed = 'elapsed' in stage ? (stage as { elapsed: number }).elapsed : null;
   const hasDetails =
     stage.type === 'mxLookupSuccess' ||
@@ -272,7 +272,7 @@ function EventRow({ stage }: { stage: DeliveryStage }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{phaseLabel(t, stage)}</span>
+          <span className="text-sm font-medium">{phaseLabel(t as unknown as TFn, stage)}</span>
           {elapsed !== null && (
             <Badge variant="secondary" className="text-xs">
               {formatElapsed(elapsed)}

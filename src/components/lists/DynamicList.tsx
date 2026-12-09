@@ -704,7 +704,7 @@ export function DynamicList({ viewName }: DynamicListProps) {
           totalSuccess,
           Object.keys(allErrors).length > 0 ? allErrors : null,
           action.type === 'delete' ? 'delete' : 'update',
-          t,
+          t as unknown as TFn,
         );
         if (summary) {
           toast({ title: summary.title, description: summary.description, variant: summary.variant });
